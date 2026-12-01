@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive night sky. Every light you build has a good reason, but together they erase the stars.">
+    <title>The Last Dark | An Interactive Night Sky</title>
+
+    <!-- Small star icon for the browser tab. -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+
+    <!-- Fonts: Cormorant Garamond for titles, Inter for labels and text. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css.css">
+</head>
+
+<body>
+
+    <!-- The sky, the city, the lake and all animation are drawn on this canvas. -->
+    <canvas id="sky" role="img" aria-label="An interactive night sky above a lake. Click the shore to build lights."></canvas>
+
+    <!-- Dark edges around the screen, like a camera lens. -->
+    <div class="vignette"></div>
+
+    <!-- Two looping soundscapes: crickets for the night, soft music for the city.
+         Their volumes follow the amount of light. -->
+    <audio id="nightSound" src="audio/night.mp3" loop preload="auto"></audio>
+    <audio id="citySound" src="audio/city.mp3" loop preload="auto"></audio>
+
+    <!-- Short sound effects for switching lights on and off. -->
+    <audio id="smallSound" src="audio/build-small.mp3" preload="auto"></audio>
+    <audio id="mediumSound" src="audio/build-medium.mp3" preload="auto"></audio>
+    <audio id="largeSound" src="audio/build-large.mp3" preload="auto"></audio>
+    <audio id="offSound" src="audio/switch-off.mp3" preload="auto"></audio>
+
+    <!-- STATE 1: intro screen. -->
+    <section class="intro" id="intro">
+        <p class="kicker">AN INTERACTIVE NIGHT SKY</p>
+        <h1>The Last Dark</h1>
+        <p class="lead">Below this sky, every light you build has a good reason.</p>
+        <p class="lead-small">Best with sound on.</p>
+        <button type="button" id="startBtn" autofocus>Look up</button>
+    </section>
+
+    <!-- Sky quality readout. It follows the real Bortle dark-sky scale. -->
+    <div class="hud fade" id="hud">
+        <p class="hud-label">BORTLE SCALE</p>
+        <p class="hud-number" id="bortleNumber">1</p>
+        <p class="hud-name" id="bortleName">Excellent dark-sky site</p>
+        <p class="hud-count"><span id="starCount">0</span> stars visible</p>
+        <p class="hud-lost">Stars lost: <span id="lostCount">0</span></p>
+        <p class="hud-count">Lights built: <span id="lightCount">0</span> / 20</p>
+    </div>
+
+    <!-- Sound on / off. -->
+    <button type="button" class="sound-btn fade" id="soundBtn" aria-pressed="true">Sound: On</button>
+
+    <!-- Message for each stage: a line of story, then a clear instruction. -->
+    <div class="message fade" id="message" aria-live="polite">
+        <p class="story" id="storyText"></p>
+        <p class="action" id="actionText"></p>
+    </div>
+
+    <!-- Constellation caption. It follows the mouse. -->
+    <div class="caption fade" id="caption"></div>
+
+    <!-- The switch for the final stage. It only works while it is held down. -->
+    <button type="button" class="switch fade" id="switchBtn">
+        <span class="switch-fill" id="switchFill"></span>
+        <span class="switch-label">Press and hold to switch the city off</span>
+    </button>
+
+    <!-- FINAL STATE: ending screen. -->
+    <section class="ending fade" id="ending">
+        <h2>The sky came back.</h2>
+        <h2><em>Almost.</em></h2>
+        <p id="recap"></p>
+        <p>See the orange glow on the right? That is the next city. You cannot switch it off alone.</p>
+        <p>More than a third of humanity can no longer see the Milky Way from home.</p>
+        <p class="ending-last">Darkness is now something we have to choose together.</p>
+        <button type="button" id="againBtn">Build again</button>
+        <p class="sources">
+            Sources: Falchi et al. (2016), <i>Science Advances</i> ·
+            Bortle (2001), <i>Sky &amp; Telescope</i> ·
+            Van Doren et al. (2017), <i>PNAS</i> ·
+            Sound: original synthesis
+        </p>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

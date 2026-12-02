@@ -636,6 +636,7 @@ function addLight(x) {
     let lit = countLit();
     let cost = countStarsAt(lit / maxLights) - countStarsAt((lit + 1) / maxLights);
 
+    b.cost = cost;      // remembered for the building card
     lights.push(b);
     showReason(x, groundOf(b) - b.h * H - 40, item.reason, cost);
 
@@ -1113,7 +1114,7 @@ function findBuilding() {
 }
 
 // When the mouse rests on a building for half a second, show its name,
-// why it was built and how much light it gives.
+// why it was built, how much light it gives and how many stars it hid.
 function updateBuildingCard() {
     if (onConstellation) {
         return;
@@ -1145,7 +1146,8 @@ function updateBuildingCard() {
         }
         caption.innerHTML = "<strong>" + info[b.type][0] + "</strong>" +
             "Why: " + b.reason.replace("+ ", "") + "<br>" +
-            "Light: " + bars + "<br>" + status;
+            "Light: " + bars + "<br>" +
+            "Hid " + b.cost + " stars when it was built.<br>" + status;
         showCaption();
     } else {
         caption.classList.remove("show");

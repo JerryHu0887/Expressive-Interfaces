@@ -15,7 +15,7 @@ Nobody decides to remove the stars. People add a porch light, a safer street, a 
 
 1. Click **Look up**.
 2. Point at the glowing stars to open five constellations and their stories.
-3. Click the shore to build. Each light shows its reason and its cost in stars.
+3. Click the shore to build. Each light shows its reason and its cost in stars. Hover a building later to see it again.
 4. After 20 lights, press and hold the switch to turn the city off.
 
 Works with a mouse, a touch screen or a keyboard (Space builds, and holding Space works as the switch). Sound is recommended.
@@ -41,26 +41,26 @@ audio/          night.mp3, city.mp3 and four short sound effects
 | 233 | 4. Setup and helpers |
 | 341 | 5. Drawing the sky |
 | 597 | 6. Building the city |
-| 721 | 7. Drawing the city |
-| 966 | 8. Drawing the lake |
-| 1027 | 9. Guides (ghost preview, tour pointer) |
-| 1095 | 10. Building card |
-| 1156 | 11. Birds |
-| 1209 | 12. Story logic |
-| 1406 | 13. Animation loop |
-| 1448 | 14. Events (mouse, touch, keyboard, resize) |
+| 722 | 7. Drawing the city |
+| 967 | 8. Drawing the lake |
+| 1028 | 9. Guides (ghost preview, tour pointer) |
+| 1096 | 10. Building card |
+| 1158 | 11. Birds |
+| 1211 | 12. Story logic |
+| 1408 | 13. Animation loop |
+| 1450 | 14. Events (mouse, touch, keyboard, resize) |
 
-One loop, `animate()` (line 1407), runs every frame with `requestAnimationFrame`. Almost everything reads one number, `glow`, from 0 (dark sky) to 1 (full city). The main functions:
+One loop, `animate()` (line 1409), runs every frame with `requestAnimationFrame`. Almost everything reads one number, `glow`, from 0 (dark sky) to 1 (full city). The main functions:
 
-- `updateGlow()` (1211): moves glow 3% closer to the share of lights that are on, so the sky fades smoothly.
+- `updateGlow()` (1213): moves glow 3% closer to the share of lights that are on, so the sky fades smoothly.
 - `drawStars()` (362): a star is drawn only while its brightness is stronger than the glow, so the faintest stars disappear first.
 - `addLight()` (600): reads the next light from the `plan` array and its size from the `sizes` table.
-- `countStarsAt()` (665): counts stars before and after a new light with the same rule, so the star cost shown is real.
+- `countStarsAt()` (666): counts stars before and after a new light with the same rule, so the star cost shown is real.
 - `drawConstellations()` (384): opens the nearest constellation within 70 px of the pointer.
-- `updateStage()` (1259): changes the stage at 2, 9, 14 and 20 lights.
-- `updateHold()` (1345): fills the switch with real time from `Date.now()`, so the hold takes 1.4 seconds on any computer.
-- `startBlackout()` (1361) and `updateSound()` (1216): switch lights off one by one; as glow falls, the stars and night sounds return.
-- `showEnding()` (1380): writes the last line from what the visitor actually did while building.
+- `updateStage()` (1261): changes the stage at 2, 9, 14 and 20 lights.
+- `updateHold()` (1347): fills the switch with real time from `Date.now()`, so the hold takes 1.4 seconds on any computer.
+- `startBlackout()` (1363) and `updateSound()` (1218): switch lights off one by one; as glow falls, the stars and night sounds return.
+- `showEnding()` (1382): writes the last line from what the visitor actually did while building.
 
 ## Credits
 

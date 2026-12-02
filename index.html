@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="An interactive night sky. Every light you build has a good reason, but together they erase the stars.">
+    <meta name="description" content="An interactive night sky. Every light you build has a reason, and together they erase the stars.">
     <title>The Last Dark | An Interactive Night Sky</title>
 
     <!-- Small star icon for the browser tab. -->
@@ -41,7 +41,7 @@
     <section class="intro" id="intro">
         <p class="kicker">AN INTERACTIVE NIGHT SKY</p>
         <h1>The Last Dark</h1>
-        <p class="lead">Below this sky, every light you build has a good reason.</p>
+        <p class="lead">Below this sky, every light you build has a reason.</p>
         <p class="lead-small">Best with sound on.</p>
         <button type="button" id="startBtn" autofocus>Look up</button>
     </section>
@@ -74,12 +74,15 @@
         <span class="switch-label">Press and hold to switch the city off</span>
     </button>
 
+    <!-- The visitor can stop building at any light before the last one. -->
+    <button type="button" class="stop-btn fade" id="stopBtn">Stop building here</button>
+
     <!-- FINAL STATE: ending screen. -->
     <section class="ending fade" id="ending">
-        <h2>The sky came back.</h2>
-        <h2><em>Almost.</em></h2>
+        <h2 id="endTitle">The sky came back.</h2>
+        <h2 id="endSub"><em>Almost.</em></h2>
         <p id="recap"></p>
-        <p>See the orange glow on the right? That is the next city. You cannot switch it off alone.</p>
+        <p id="nextCityText">See the orange glow on the right? That is the next city.</p>
         <p>More than a third of humanity can no longer see the Milky Way from home.</p>
         <p class="ending-last">Darkness is now something we have to choose together.</p>
         <button type="button" id="againBtn">Build again</button>

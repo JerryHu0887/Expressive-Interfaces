@@ -1,7 +1,7 @@
 // ============================================================
 // THE LAST DARK
 // An interactive night sky above a lake. Every light the visitor
-// builds has a good reason, but together the lights erase the stars.
+// builds has a reason, and together the lights erase the stars.
 // ============================================================
 
 
@@ -24,8 +24,12 @@ let actionText = document.getElementById("actionText");
 let caption = document.getElementById("caption");
 let switchBtn = document.getElementById("switchBtn");
 let switchFill = document.getElementById("switchFill");
+let stopBtn = document.getElementById("stopBtn");
 let ending = document.getElementById("ending");
 let recap = document.getElementById("recap");
+let endTitle = document.getElementById("endTitle");
+let endSub = document.getElementById("endSub");
+let nextCityText = document.getElementById("nextCityText");
 let againBtn = document.getElementById("againBtn");
 let nightSound = document.getElementById("nightSound");
 let citySound = document.getElementById("citySound");
@@ -58,8 +62,8 @@ let lookMessage = [
 
 // One message for each stage of the story.
 let stageMessages = [
-    ["Every light you build has a good reason.",
-     "Click the shore to build · or press Space · 20 lights"],
+    ["Every light you build has a reason.",
+     "Click the shore to build · or press Space · up to 20 lights"],
     ["A village. The faintest stars are already gone.",
      "Keep building along the shore"],
     ["Suburbs. The Milky Way has faded away.",
@@ -70,7 +74,8 @@ let stageMessages = [
      "Press and hold the switch below · or hold Space"]
 ];
 
-// The city is built in this order. Each light has a type and a good reason.
+// The city is built in this order. Each light has a type and a reason. The early reasons
+// are needs (a porch light, a hospital); the later ones turn into wants (billboards, a searchlight).
 let plan = [
     { type: "house", reason: "+ A porch light" },
     { type: "lamp", reason: "+ A safer street" },
@@ -212,6 +217,8 @@ let highway = null;     // the highway, once it has been built
 let maxLights = plan.length;
 
 let glow = 0;           // sky glow: 0 = perfectly dark, 1 = fully lit city
+let nextGlow = 0;       // glow of the next city on the right, which grows on its own
+let stopped = false;    // true if the visitor chose to stop building early
 let stage = 0;
 let holding = false;
 let holdProgress = 0;
@@ -549,10 +556,8 @@ function drawMeteors() {
 function drawSkyglow() {
     drawGlow(W / 2, horizon, Math.max(W, H) * 0.75, "255, 150, 70", glow * 0.55);
 
-    // After the blackout, the next city still glows on the right.
-    if (blackout) {
-        drawGlow(W, horizon, Math.max(W, H) * 0.5, "255, 145, 65", 0.7);
-    }
+    // The next city on the right grows while you build, and it never switches off.
+    drawGlow(W, horizon, Math.max(W, H) * 0.5, "255, 145, 65", 0.7 * nextGlow);
 }
 
 // Dark hills along the shoreline.
@@ -985,14 +990,12 @@ function drawLake() {
         }
     }
 
-    // After the blackout, the next city glows on the right side of the water too.
-    if (blackout) {
-        let n = ctx.createLinearGradient(W * 0.55, 0, W, 0);
-        n.addColorStop(0, "rgba(255, 145, 65, 0)");
-        n.addColorStop(1, "rgba(255, 145, 65, 0.25)");
-        ctx.fillStyle = n;
-        ctx.fillRect(W * 0.55, horizon, W * 0.45, (H - horizon) * 0.6);
-    }
+    // The next city glows on the right side of the water too.
+    let n = ctx.createLinearGradient(W * 0.55, 0, W, 0);
+    n.addColorStop(0, "rgba(255, 145, 65, 0)");
+    n.addColorStop(1, "rgba(255, 145, 65, " + (0.25 * nextGlow) + ")");
+    ctx.fillStyle = n;
+    ctx.fillRect(W * 0.55, horizon, W * 0.45, (H - horizon) * 0.6);
 
     // Reflected city lights: short wavy dashes below each lit building.
     // Far buildings have shorter and fainter reflections.
@@ -1212,6 +1215,12 @@ function createBirds() {
 // The glow slowly follows the number of lit things, so changes feel smooth.
 function updateGlow() {
     glow = glow + (countLit() / maxLights - glow) * 0.03;
+    // The next city keeps pace with yours. If you stop early, it keeps growing to full size.
+    let nextTarget = lights.length / maxLights;
+    if (stopped) {
+        nextTarget = 1;
+    }
+    nextGlow = nextGlow + (nextTarget - nextGlow) * 0.01;
 }
 
 // Night sounds fade as the city gets louder. Volume must stay between 0 and 1.
@@ -1244,7 +1253,7 @@ function endLooking() {
 }
 
 // Create a floating text element and remove it after its animation ends.
-// The first line is the good reason, the second line is the cost in stars.
+// The first line is the reason, the second line is the cost in stars.
 function showReason(x, y, text, cost) {
     let tag = document.createElement("div");
     tag.className = "reason";
@@ -1281,6 +1290,12 @@ function updateStage() {
         if (stage === 4) {
             switchBtn.classList.add("show");
         }
+    }
+    // The visitor can stop at any light before the last one.
+    if (lights.length > 0 && lights.length < maxLights) {
+        stopBtn.classList.add("show");
+    } else {
+        stopBtn.classList.remove("show");
     }
 }
 
@@ -1378,10 +1393,41 @@ function startBlackout() {
     }, 150);
 }
 
+// The visitor chose to stop early. The lights stay on, and the next city keeps growing.
+function stopBuilding() {
+    if (!canBuild || stopped || lights.length === 0) {
+        return;
+    }
+    stopped = true;
+    canBuild = false;
+    stopBtn.blur();
+    stopBtn.classList.remove("show");
+    showMessage(["You stopped building. Look to the right.", "The next city did not stop"]);
+    setTimeout(showEnding, 5000);
+}
+
 // The ending sums up the city, then says what this visitor actually did.
+// It changes depending on whether the visitor stopped early or switched the city off.
 function showEnding() {
     ended = true;
-    let summary = maxLights + " lights. " + (mostStars - fewestStars) + " of " + mostStars + " stars gone.";
+    let summary = "";
+    if (stopped) {
+        let word = " lights.";
+        if (lights.length === 1) {
+            word = " light.";
+        }
+        endTitle.innerHTML = "You stopped.";
+        endSub.innerHTML = "<em>Some stars stayed.</em>";
+        summary = lights.length + word + " " + fewestStars + " of " + mostStars + " stars still visible.";
+        nextCityText.innerHTML = "See the orange glow on the right? That is the next city. " +
+            "It kept building after you stopped.";
+    } else {
+        endTitle.innerHTML = "The sky came back.";
+        endSub.innerHTML = "<em>Almost.</em>";
+        summary = lights.length + " lights. " + (mostStars - fewestStars) + " of " + mostStars + " stars gone.";
+        nextCityText.innerHTML = "See the orange glow on the right? That is the next city. " +
+            "It grew while you built, and you cannot switch it off alone.";
+    }
     let personal = "";
     if (looksAfter === 0) {
         personal = "After the first light, you never looked up again.";
@@ -1480,7 +1526,7 @@ soundBtn.addEventListener("click", function () {
 // Clicking near the shore builds the next light. Other clicks get a short hint,
 // so the visitor always knows what to do next.
 canvas.addEventListener("click", function (e) {
-    if (!started || blackout) {
+    if (!started || blackout || stopped) {
         return;
     }
     let rect = canvas.getBoundingClientRect();
@@ -1529,6 +1575,8 @@ function stopHold() {
     holding = false;
 }
 switchBtn.addEventListener("mousedown", startHold);
+// Stopping early is a choice the visitor can make at any light before the last one.
+stopBtn.addEventListener("click", stopBuilding);
 switchBtn.addEventListener("touchstart", startHold);
 switchBtn.addEventListener("mouseleave", stopHold);
 window.addEventListener("mouseup", stopHold);
@@ -1571,6 +1619,8 @@ againBtn.addEventListener("click", function () {
     stage = 0;
     blackout = false;
     ended = false;
+    stopped = false;
+    stopBtn.classList.remove("show");
     holdProgress = 0;
     fewestStars = 0;
     looksAfter = 0;
